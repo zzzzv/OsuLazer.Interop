@@ -36,7 +36,17 @@ internal static class LazerRealmConverter
         var dict = new Dictionary<string, object?>();
         foreach (var prop in GetMappedProperties(obj.GetType()))
         {
-            var value = prop.GetValue(obj);
+            object? value;
+            try
+            {
+                value = prop.GetValue(obj);
+            }
+            catch (Exception)
+            {
+                // 部分计算属性依赖 lazer 运行时上下文，离库访问时会抛异常（如 APIUser.PinnedBadge），跳过而不是让整个查询失败
+                continue;
+            }
+
             if (value is null)
                 continue;
 

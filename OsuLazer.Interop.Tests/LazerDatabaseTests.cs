@@ -36,6 +36,20 @@ public sealed class LazerDatabaseTests
     }
 
     [Fact]
+    public void Query_Scores_WithDepth_SkipsUnreadableComputedProperties()
+    {
+        var database = new LazerDatabase();
+        Assert.True(database.Exists, $"未找到 client.realm: {database.ClientRealmPath}");
+
+        var items = database.Query(
+            LazerEntity.Scores,
+            "BeatmapHash == \"a4f58b4494a4ff0dc55c507495703b4f5be636fe0290ab046715f24671fdc7f7\"",
+            depth: 1);
+
+        Assert.All(items, item => Assert.IsAssignableFrom<IDictionary<string, object?>>(item));
+    }
+
+    [Fact]
     public void Query_EmptyRql_Throws()
     {
         var database = new LazerDatabase();
